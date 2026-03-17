@@ -1,0 +1,48 @@
+package com.kameni.lanactest.data;
+
+import com.kameni.lanactest.annotations.Test;
+
+import java.lang.reflect.Method;
+import java.util.Objects;
+
+public record TestMethodData(
+        Class<?> testClazz,
+        Method method,
+        String instanceClassName,
+        int lineNumber
+){
+
+    private String methodName() {
+        return method.getName();
+    }
+
+    public String instanceFileName() {
+        return instanceClassName + ".java";
+    }
+
+    /**
+     *
+     * @return methodName from annotation and without test__ prefix
+     */
+    private String realTestMethodName() {
+        Test annotation = method.getAnnotation(Test.class);
+
+        String realMethodName;
+        if (!Objects.equals(annotation.name(), "")){
+            realMethodName = annotation.name();
+        }else{
+            realMethodName = methodName().replace("test__", "");
+        }
+        return realMethodName;
+    }
+
+    /**
+     * requires object instance because cant get class in any other way
+     * (e.g. Class.test__foo -> Class.foo )
+     * @return the full real method name
+     */
+    public String fullRealMethodName() {
+        String instanceClassName = testClazz.getSimpleName();
+        return instanceClassName + "." + realTestMethodName();
+    }
+}
